@@ -1,17 +1,16 @@
+// backend/src/app.js
+require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
-require('dotenv').config();
 
 const app = express();
-const PORT = process.env.PORT || 3000;
 
 app.use(cors());
 app.use(express.json());
 
-app.get('/', (req, res) => {
-  res.json({ message: 'API Trouve-Perdu opérationnelle' });
+app.get('/api/health', (req, res) => {
+  res.status(200).json({ message: 'API opérationnelle' });
 });
 
-app.listen(PORT, () => {
-  console.log(`Serveur démarré sur http://localhost:${PORT}`);
-});
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => console.log(`Serveur sur le port ${PORT}`));
