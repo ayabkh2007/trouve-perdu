@@ -1,1 +1,1 @@
-console.log('Frontend prêt');
+console.log('Frontend prï¿½t');

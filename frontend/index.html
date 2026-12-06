@@ -1,13 +1,132 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Trouve-Perdu</title>
-  <link rel="stylesheet" href="style.css" />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Trouve-Perdu</title>
+<style>
+:root {
+  --bg: #f5f5f7;
+  --card: #ffffff;
+  --text: #1d1d1f;
+  --muted: #6e6e73;
+  --accent: #0071e3;
+  --border: #e5e5ea;
+  --ok: #1b7f4b;
+  --warn: #b25000;
+}
+* { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+body { margin: 0; background: var(--bg); color: var(--text); padding: 24px; }
+.container { max-width: 960px; margin: 0 auto; }
+h1 { margin: 0 0 20px; font-size: 28px; font-weight: 600; }
+.panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 20px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+input, select, textarea { width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; background: #fff; }
+textarea { min-height: 70px; grid-column: 1 / -1; resize: vertical; }
+button { cursor: pointer; border: none; border-radius: 8px; padding: 9px 14px; font-size: 14px; font-weight: 500; }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-return { background: #e8f5ee; color: var(--ok); }
+.btn-delete { background: #fdecec; color: #b42318; }
+.btn-secondary { background: #e5e5ea; color: var(--text); }
+.filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+.filters > div { flex: 1 1 160px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+.meta { font-size: 12px; color: var(--muted); }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.actif { background: #fff4e5; color: var(--warn); }
+.restitue { background: #e8f5ee; color: var(--ok); }
+.actions { display: flex; gap: 8px; margin-top: auto; padding-top: 8px; }
+#feedback { margin-bottom: 14px; font-size: 14px; min-height: 20px; }
+</style>
 </head>
 <body>
-  <h1>Trouve-Perdu</h1>
-  <script src="app.js"></script>
+<div class="container">
+<h1>Trouve-Perdu</h1>
+<div id="feedback"></div>
+
+<div class="panel">
+  <h2 style="margin:0 0 12px;font-size:18px;">Déclarer un objet</h2>
+  <form id="item-form" class="grid">
+    <div>
+      <label for="title">Titre (3-100 car.)</label>
+      <input id="title" name="title" required minlength="3" maxlength="100" />
+    </div>
+    <div>
+      <label for="type">Type</label>
+      <select id="type" name="type" required>
+        <option value="perdu">Perdu</option>
+        <option value="trouve">Trouvé</option>
+      </select>
+    </div>
+    <div>
+      <label for="category">Catégorie</label>
+      <select id="category" name="category" required>
+        <option value="electronique">Électronique</option>
+        <option value="document">Document</option>
+        <option value="vetement">Vêtement</option>
+        <option value="cle">Clé</option>
+        <option value="autre">Autre</option>
+      </select>
+    </div>
+    <div>
+      <label for="location">Lieu (3-100 car.)</label>
+      <input id="location" name="location" required minlength="3" maxlength="100" />
+    </div>
+    <div>
+      <label for="eventDate">Date de l'événement</label>
+      <input id="eventDate" name="eventDate" type="date" required />
+    </div>
+    <textarea id="description" name="description" placeholder="Description détaillée (10-500 caractères)..." required minlength="10" maxlength="500"></textarea>
+    <div style="grid-column: 1 / -1;">
+      <button type="submit" class="btn-primary">Publier l'annonce</button>
+    </div>
+  </form>
+</div>
+
+<div class="panel">
+  <div class="filters">
+    <div>
+      <label for="filter-search">Recherche titre</label>
+      <input id="filter-search" type="search" placeholder="Ex. Clé..." />
+    </div>
+    <div>
+      <label for="filter-type">Type</label>
+      <select id="filter-type">
+        <option value="">Tous</option>
+        <option value="perdu">Perdu</option>
+        <option value="trouve">Trouvé</option>
+      </select>
+    </div>
+    <div>
+      <label for="filter-category">Catégorie</label>
+      <select id="filter-category">
+        <option value="">Toutes</option>
+        <option value="electronique">Électronique</option>
+        <option value="document">Document</option>
+        <option value="vetement">Vêtement</option>
+        <option value="cle">Clé</option>
+        <option value="autre">Autre</option>
+      </select>
+    </div>
+    <div>
+      <label for="filter-status">Statut</label>
+      <select id="filter-status">
+        <option value="">Tous</option>
+        <option value="actif">Actif</option>
+        <option value="restitue">Restitué</option>
+      </select>
+    </div>
+    <div>
+      <button type="button" id="reset-filters" class="btn-secondary">Réinitialiser</button>
+    </div>
+  </div>
+</div>
+
+<div id="items-list" class="cards"></div>
+</div>
+
+<script src="app.js"></script>
 </body>
 </html>
