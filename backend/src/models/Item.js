@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+﻿const mongoose = require('mongoose');
 
 const itemSchema = new mongoose.Schema(
   {
@@ -11,14 +11,7 @@ const itemSchema = new mongoose.Schema(
       enum: ['electronique', 'document', 'vetement', 'cle', 'autre'],
     },
     location: { type: String, required: true, trim: true, minlength: 3, maxlength: 100 },
-    eventDate: {
-      type: Date,
-      required: true,
-      validate: {
-        validator: (value) => value <= new Date(),
-        message: 'eventDate ne peut pas être dans le futur',
-      },
-    },
+    eventDate: { type: Date, required: true },
     status: { type: String, enum: ['actif', 'restitue'], default: 'actif' },
     returnedAt: { type: Date, default: null },
   },
